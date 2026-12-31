@@ -3,6 +3,7 @@ import {useEffect,useState,useRef,FormEvent} from 'react'
 import {createClient,SupabaseClient} from '@supabase/supabase-js'
 import {Money,Receipts} from './money'
 import {Returns,Reports,Staff} from './admin'
+import {Till,Counts} from './till'
 
 let client:SupabaseClient
 const db=()=>client??=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
@@ -64,7 +65,7 @@ export default function App(){
  const inp=(name:string,label:string,type='text',req=true)=><input name={name} aria-label={label} placeholder={label} type={type} required={req} step={type==='number'?'0.01':undefined} min={type==='number'?0:undefined}/>
 
  return <main>
-  <div className="f">{['Sell','Stock','Money','Receipts','Returns','Accounts','Reports',...(me.role==='super_admin'?['Staff']:[])].map(t=><button key={t} className={t===tab?'p':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>{change([]);db().auth.signOut()}}>Sign out</button></div>
+  <div className="f">{['Sell','Till','Stock','Counts','Money','Receipts','Returns','Accounts','Reports',...(me.role==='super_admin'?['Staff']:[])].map(t=><button key={t} className={t===tab?'p':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>{change([]);db().auth.signOut()}}>Sign out</button></div>
   <p role="status">{msg}</p>
   {tab==='Sell'&&<>
    <div className="f"><input placeholder="Search name, generic name or scan barcode" value={q} onChange={e=>setQ(e.target.value)}/></div>
@@ -89,6 +90,8 @@ export default function App(){
   {tab==='Returns'&&<Returns db={db()} changed={load}/>}
   {tab==='Reports'&&<Reports db={db()}/>}
   {tab==='Staff'&&<Staff db={db()} me={me.id}/>}
+  {tab==='Till'&&<Till db={db()}/>}
+  {tab==='Counts'&&<Counts db={db()} changed={load}/>}
   {tab==='Accounts'&&<><h2>Trial balance</h2><Table head={['Account','Debit','Credit']} rows={d.tb.map((a:any)=>[a.name,a.balance>0?kes(a.balance):'',a.balance<0?kes(-a.balance):''])}/></>}
  </main>
 }
