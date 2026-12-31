@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useState,useRef,FormEvent} from 'react'
 import {createClient,SupabaseClient} from '@supabase/supabase-js'
+import {Money,Receipts} from './money'
 
 let client:SupabaseClient
 const db=()=>client??=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
@@ -62,7 +63,7 @@ export default function App(){
  const inp=(name:string,label:string,type='text',req=true)=><input name={name} aria-label={label} placeholder={label} type={type} required={req} step={type==='number'?'0.01':undefined} min={type==='number'?0:undefined}/>
 
  return <main>
-  <div className="f">{['Sell','Stock','Accounts'].map(t=><button key={t} className={t===tab?'p':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>{change([]);db().auth.signOut()}}>Sign out</button></div>
+  <div className="f">{['Sell','Stock','Money','Receipts','Accounts'].map(t=><button key={t} className={t===tab?'p':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>{change([]);db().auth.signOut()}}>Sign out</button></div>
   <p role="status">{msg}</p>
   {tab==='Sell'&&<>
    <div className="f"><input placeholder="Search name, generic name or scan barcode" value={q} onChange={e=>setQ(e.target.value)}/></div>
@@ -82,6 +83,8 @@ export default function App(){
    <h2>Receive stock</h2><form className="f" onSubmit={submit(v=>db().rpc('receive_stock',{p_supplier:+v.s,p_product:+v.p,p_batch:v.b,p_expiry:v.e,p_qty:+v.n,p_cost:+v.c}),'Stock received')}>
     {pick('p','Product',d.products)}{pick('s','Supplier',d.suppliers)}{inp('b','Batch number')}<label>Expiry {inp('e','Expiry date','date')}</label><input name="n" type="number" min="1" step="1" placeholder="Quantity" required/>{inp('c','Unit cost','number')}<button className="p" disabled={busy}>Receive</button></form>
    <Table head={['Product','Batch','Expiry','Qty']} rows={d.batches.map((b:any)=>[P(b.product_id)?.name,b.batch_no,b.expiry.split('-').reverse().join('/')+(b.expiry<=today()?' (expired)':''),b.qty])}/></>}
+  {tab==='Money'&&<Money db={db()} changed={load}/>}
+  {tab==='Receipts'&&<Receipts db={db()}/>}
   {tab==='Accounts'&&<><h2>Trial balance</h2><Table head={['Account','Debit','Credit']} rows={d.tb.map((a:any)=>[a.name,a.balance>0?kes(a.balance):'',a.balance<0?kes(-a.balance):''])}/></>}
  </main>
 }
